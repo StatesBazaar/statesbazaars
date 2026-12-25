@@ -1,0 +1,80 @@
+<section class="sb-surec" style="--sb-bg: {{ section.settings.bg }}; --sb-fg: {{ section.settings.fg }}; --sb-accent: {{ section.settings.accent }};">
+  <div class="sb-surec__inner">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="sb-surec__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+    <ol class="sb-surec__list" role="list">
+      {%- for block in section.blocks -%}
+        <li class="sb-surec__step" {{ block.shopify_attributes }}>
+          <h3 class="sb-surec__title">{{ block.settings.title | escape }}</h3>
+          {%- if block.settings.text != blank -%}
+            <div class="sb-surec__text">{{ block.settings.text }}</div>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ol>
+    {%- if section.settings.note != blank -%}
+      <p class="sb-surec__note">{{ section.settings.note | escape }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .sb-surec { background: var(--sb-bg); color: var(--sb-fg); padding: clamp(56px, 10vw, 128px) 20px; }
+  .sb-surec__inner { max-width: 720px; margin: 0 auto; }
+  .sb-surec__heading { margin: 0 0 clamp(32px, 6vw, 64px); color: inherit; font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.1; }
+  .sb-surec__list { list-style: none; margin: 0; padding: 0; }
+  .sb-surec__step { position: relative; padding: 0 0 48px 36px; }
+  .sb-surec__step::before { content: ""; position: absolute; left: 0; top: 0.4em; width: 12px; height: 12px; border-radius: 50%; background: var(--sb-accent); }
+  .sb-surec__step:not(:last-child)::after { content: ""; position: absolute; left: 5px; top: calc(0.4em + 20px); bottom: 0; width: 2px; background: var(--sb-accent); opacity: 0.4; transform-origin: top; }
+  .sb-surec__title { margin: 0 0 8px; color: inherit; font-size: clamp(1.25rem, 3vw, 1.75rem); line-height: 1.25; }
+  .sb-surec__text { line-height: 1.6; opacity: 0.8; }
+  .sb-surec__text p { margin: 0; }
+  .sb-surec__note { margin: 0; padding-left: 36px; font-weight: 600; line-height: 1.5; }
+
+  /* Tarayıcı desteklemiyorsa adımlar animasyonsuz, görünür kalır. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .sb-surec__step { animation: sb-surec-in linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+      .sb-surec__step:not(:last-child)::after { animation: sb-surec-line linear both; animation-timeline: view(); animation-range: cover 20% cover 55%; }
+    }
+  }
+  @keyframes sb-surec-in { from { opacity: 0; transform: translateY(40px); } }
+  @keyframes sb-surec-line { from { transform: scaleY(0); } }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Sipariş süreci",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Başlık", "default": "Sipariş süreci" },
+    { "type": "text", "id": "note", "label": "Alt not", "default": "Toplam 15 iş günü, yoğunluğa göre en fazla 18 iş günü." },
+    { "type": "color", "id": "bg", "label": "Zemin", "default": "#000000" },
+    { "type": "color", "id": "fg", "label": "Yazı", "default": "#FFFFFF" },
+    { "type": "color", "id": "accent", "label": "Çizgi ve noktalar", "default": "#E0263C" }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Adım",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Başlık", "default": "Adım" },
+        { "type": "richtext", "id": "text", "label": "Açıklama" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sipariş süreci",
+      "blocks": [
+        { "type": "step", "settings": { "title": "Satın alma", "text": "<p>Ödemeden sonra ürün Amerika'daki satıcıdan alınır.</p>" } },
+        { "type": "step", "settings": { "title": "California", "text": "<p>Ürün depoya gelir.</p>" } },
+        { "type": "step", "settings": { "title": "New York", "text": "<p>Evrak işlemleri yapılır.</p>" } },
+        { "type": "step", "settings": { "title": "Uçak kargosu", "text": "<p>Ürün Türkiye'ye gönderilir.</p>" } },
+        { "type": "step", "settings": { "title": "Gümrük ve teslimat", "text": "<p>Gümrükten geçer ve 5 iş gününde teslim edilir.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
